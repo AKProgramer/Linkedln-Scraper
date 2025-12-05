@@ -23,10 +23,10 @@ setup(
     description = 'Scrapes user data from Linkedin', 
     long_description = long_description,
     long_description_content_type='text/markdown',
-    author = 'Joey Sham', 
-    author_email = 'sham.joey@gmail.com', 
-    url = 'https://github.com/joeyism/linkedin_scraper', # use the URL to the github repo 
-    download_url = 'https://github.com/joeyism/linkedin_scraper/dist/' + version + '.tar.gz', 
+    author = 'AKProgramer', 
+    author_email = 'i221545@nu.edu.pk', 
+    url = 'https://github.com/AKProgramer/Linkedln-Scraper', # use the URL to the github repo 
+    download_url = 'https://github.com/AKProgramer/Linkedln-Scraper/dist/' + version + '.tar.gz', 
     keywords = ['linkedin', 'scraping', 'scraper'],
     classifiers = [], 
     install_requires=[package.split("\n")[0] for package in open("requirements.txt", "r").readlines()]

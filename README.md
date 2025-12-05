@@ -1,280 +1,156 @@
-# Linkedin Scraper
+# LinkedIn Scraper
 
-Scrapes Linkedin User Data
+A Python-based LinkedIn profile scraper that uses Selenium to extract profile information including name, work experience, and education details.
 
-[Linkedin Scraper](#linkedin-scraper)
-* [Installation](#installation)
-* [Setup](#setup)
-* [Usage](#usage)
-  + [Sample Usage](#sample-usage)
-  + [User Scraping](#user-scraping)
-  + [Company Scraping](#company-scraping)
-  + [Job Scraping](#job-scraping)
-  + [Job Search Scraping](#job-search-scraping)
-  + [Scraping sites where login is required first](#scraping-sites-where-login-is-required-first)
-  + [Scraping sites and login automatically](#scraping-sites-and-login-automatically)
-* [API](#api)
-  + [Person](#person)
-    - [`linkedin_url`](#linkedin_url)
-    - [`name`](#name)
-    - [`about`](#about)
-    - [`experiences`](#experiences)
-    - [`educations`](#educations)
-    - [`interests`](#interests)
-    - [`accomplishment`](#accomplishment)
-    - [`company`](#company)
-    - [`job_title`](#job_title)
-    - [`driver`](#driver)
-    - [`scrape`](#scrape)
-    - [`scrape(close_on_complete=True)`](#scrapeclose_on_completetrue)
-  + [Company](#company)
-    - [`linkedin_url`](#linkedin_url-1)
-    - [`name`](#name-1)
-    - [`about_us`](#about_us)
-    - [`website`](#website)
-    - [`headquarters`](#headquarters)
-    - [`founded`](#founded)
-    - [`company_type`](#company_type)
-    - [`company_size`](#company_size)
-    - [`specialties`](#specialties)
-    - [`showcase_pages`](#showcase_pages)
-    - [`affiliated_companies`](#affiliated_companies)
-    - [`driver`](#driver-1)
-    - [`get_employees`](#get_employees)
-    - [`scrape(close_on_complete=True)`](#scrapeclose_on_completetrue-1)
-* [Contribution](#contribution)
+## Prerequisites
+
+Before running this project, make sure you have the following installed:
+
+1. **Python 3.7+**  
+   Download from [python.org](https://www.python.org/downloads/)
+
+2. **Google Chrome Browser**  
+   Download from [google.com/chrome](https://www.google.com/chrome/)
+
+3. **ChromeDriver**  
+   - Download ChromeDriver that matches your Chrome browser version from [chromedriver.chromium.org](https://chromedriver.chromium.org/downloads)
+   - Place `chromedriver.exe` in the project root directory
 
 ## Installation
 
-```bash
-pip3 install --user linkedin_scraper
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/AKProgramer/Linkedln-Scraper.git
+   cd Linkedln-Scraper
+   ```
+
+2. **Install required Python packages**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+## Configuration
+
+### Set LinkedIn Credentials
+
+You need to provide your LinkedIn credentials to run the scraper. Use one of the following methods:
+
+#### Option 1: Environment Variables (Recommended)
+
+**Windows (PowerShell):**
+```powershell
+$env:LINKEDIN_USER="your_email@example.com"
+$env:LINKEDIN_PASSWORD="your_password"
 ```
 
-Version **2.0.0** and before is called `linkedin_user_scraper` and can be installed via `pip3 install --user linkedin_user_scraper`
-
-## Setup
-First, you must set your chromedriver location by
-
+**Linux/Mac:**
 ```bash
-export CHROMEDRIVER=~/chromedriver
+export LINKEDIN_USER="your_email@example.com"
+export LINKEDIN_PASSWORD="your_password"
 ```
 
-## Sponsor
-Message me if you'd like to sponsor me
+#### Option 2: System Environment Variables (Permanent)
+
+**Windows:**
+1. Search for "Environment Variables" in Windows search
+2. Click "Edit the system environment variables"
+3. Click "Environment Variables" button
+4. Under "User variables", click "New" and add:
+   - Variable name: `LINKEDIN_USER`
+   - Variable value: `your_email@example.com`
+5. Add another variable:
+   - Variable name: `LINKEDIN_PASSWORD`
+   - Variable value: `your_password`
+6. Restart your terminal after setting these
 
 ## Usage
-To use it, just create the class.
 
-### Sample Usage
+### Running the Sample Script
+
+1. Make sure you've set your LinkedIn credentials (see Configuration section above)
+
+2. Run the scraper:
+   ```bash
+   python -m samples.scrape_person
+   ```
+
+3. The script will:
+   - Open Chrome browser
+   - Log into LinkedIn with your credentials
+   - Navigate to the specified profile
+   - Extract and display profile information
+
+### Sample Output
+
+The script outputs the person's profile information including:
+- Name
+- Work experiences (position, company, duration, location, description)
+- Education (institution, degree)
+
+### Customizing the Profile URL
+
+Edit `samples/scrape_person.py` and change the LinkedIn URL on this line:
 ```python
-from linkedin_scraper import Person, actions
-from selenium import webdriver
-driver = webdriver.Chrome()
-
-email = "some-email@email.address"
-password = "password123"
-actions.login(driver, email, password) # if email and password isnt given, it'll prompt in terminal
-person = Person("https://www.linkedin.com/in/joey-sham-aa2a50122", driver=driver)
+person = Person("https://www.linkedin.com/in/your-profile-url", driver=driver)
 ```
 
-**NOTE**: The account used to log-in should have it's language set English to make sure everything works as expected.
+## Project Structure
 
-### User Scraping
-```python
-from linkedin_scraper import Person
-person = Person("https://www.linkedin.com/in/andre-iguodala-65b48ab5")
+```
+linkedin_scraper/
+├── linkedin_scraper/      # Main scraper package
+│   ├── __init__.py
+│   ├── person.py         # Person profile scraper
+│   ├── company.py        # Company scraper
+│   ├── actions.py        # Login and navigation actions
+│   └── selectors.py      # CSS selectors for scraping
+├── samples/              # Sample scripts
+│   ├── scrape_person.py
+│   └── scrape_person_contacts.py
+├── chromedriver.exe      # ChromeDriver (you need to download this)
+├── requirements.txt      # Python dependencies
+└── README.md            # This file
 ```
 
-### Company Scraping
-```python
-from linkedin_scraper import Company
-company = Company("https://ca.linkedin.com/company/google")
-```
+## Troubleshooting
 
-### Job Scraping
-```python
-from linkedin_scraper import Job, actions
-from selenium import webdriver
+### Common Issues
 
-driver = webdriver.Chrome()
-email = "some-email@email.address"
-password = "password123"
-actions.login(driver, email, password) # if email and password isnt given, it'll prompt in terminal
-input("Press Enter")
-job = Job("https://www.linkedin.com/jobs/collections/recommended/?currentJobId=3456898261", driver=driver, close_on_complete=False)
-```
+1. **"Python was not found"**
+   - Install Python from [python.org](https://www.python.org/downloads/)
+   - During installation, check "Add Python to PATH"
 
-### Job Search Scraping
-```python
-from linkedin_scraper import JobSearch, actions
-from selenium import webdriver
+2. **"ModuleNotFoundError: No module named 'linkedin_scraper'"**
+   - Run the script using: `python -m samples.scrape_person`
+   - Or install the package: `pip install -e .`
 
-driver = webdriver.Chrome()
-email = "some-email@email.address"
-password = "password123"
-actions.login(driver, email, password) # if email and password isnt given, it'll prompt in terminal
-input("Press Enter")
-job_search = JobSearch(driver=driver, close_on_complete=False, scrape=False)
-# job_search contains jobs from your logged in front page:
-# - job_search.recommended_jobs
-# - job_search.still_hiring
-# - job_search.more_jobs
+3. **"Unable to obtain driver for chrome"**
+   - Download ChromeDriver from [chromedriver.chromium.org](https://chromedriver.chromium.org/downloads)
+   - Place `chromedriver.exe` in the project root directory
+   - Make sure the ChromeDriver version matches your Chrome browser version
 
-job_listings = job_search.search("Machine Learning Engineer") # returns the list of `Job` from the first page
-```
+4. **"ConnectionResetError" or login issues**
+   - LinkedIn may block automated logins
+   - Try using a VPN or different network
+   - Ensure your credentials are correct
+   - LinkedIn may require CAPTCHA verification
 
-### Scraping sites where login is required first
-1. Run `ipython` or `python`
-2. In `ipython`/`python`, run the following code (you can modify it if you need to specify your driver)
-3. 
-```python
-from linkedin_scraper import Person
-from selenium import webdriver
-driver = webdriver.Chrome()
-person = Person("https://www.linkedin.com/in/andre-iguodala-65b48ab5", driver = driver, scrape=False)
-```
-4. Login to Linkedin
-5. [OPTIONAL] Logout of Linkedin
-6. In the same `ipython`/`python` code, run
-```python
-person.scrape()
-```
+5. **AttributeError for certain attributes**
+   - Some profile attributes may not be available for all users
+   - The script handles missing attributes gracefully
 
-The reason is that LinkedIn has recently blocked people from viewing certain profiles without having previously signed in. So by setting `scrape=False`, it doesn't automatically scrape the profile, but Chrome will open the linkedin page anyways. You can login and logout, and the cookie will stay in the browser and it won't affect your profile views. Then when you run `person.scrape()`, it'll scrape and close the browser. If you want to keep the browser on so you can scrape others, run it as 
+## Important Notes
 
-**NOTE**: For version >= `2.1.0`, scraping can also occur while logged in. Beware that users will be able to see that you viewed their profile.
+⚠️ **Legal and Ethical Considerations:**
+- Web scraping LinkedIn may violate their Terms of Service
+- Use this tool responsibly and only for permitted purposes
+- Consider LinkedIn's rate limits and avoid excessive requests
+- Respect user privacy and data protection regulations
 
-```python
-person.scrape(close_on_complete=False)
-``` 
-so it doesn't close.
+## License
 
-### Scraping sites and login automatically
-From verison **2.4.0** on, `actions` is a part of the library that allows signing into Linkedin first. The email and password can be provided as a variable into the function. If not provided, both will be prompted in terminal.
+See the [LICENSE](LICENSE) file for details.
 
-```python
-from linkedin_scraper import Person, actions
-from selenium import webdriver
-driver = webdriver.Chrome()
-email = "some-email@email.address"
-password = "password123"
-actions.login(driver, email, password) # if email and password isnt given, it'll prompt in terminal
-person = Person("https://www.linkedin.com/in/andre-iguodala-65b48ab5", driver=driver)
-```
+## Support
 
-
-## API
-
-### Person
-A Person object can be created with the following inputs:
-
-```python
-Person(linkedin_url=None, name=None, about=[], experiences=[], educations=[], interests=[], accomplishments=[], company=None, job_title=None, driver=None, scrape=True)
-```
-#### `linkedin_url`
-This is the linkedin url of their profile
-
-#### `name`
-This is the name of the person
-
-#### `about`
-This is the small paragraph about the person
-
-#### `experiences`
-This is the past experiences they have. A list of `linkedin_scraper.scraper.Experience`
-
-#### `educations`
-This is the past educations they have. A list of `linkedin_scraper.scraper.Education`
-
-#### `interests`
-This is the interests they have. A list of `linkedin_scraper.scraper.Interest`
-
-#### `accomplishment`
-This is the accomplishments they have. A list of `linkedin_scraper.scraper.Accomplishment`
-
-#### `company`
-This the most recent company or institution they have worked at. 
-
-#### `job_title`
-This the most recent job title they have. 
-
-#### `driver`
-This is the driver from which to scraper the Linkedin profile. A driver using Chrome is created by default. However, if a driver is passed in, that will be used instead.
-
-For example
-```python
-driver = webdriver.Chrome()
-person = Person("https://www.linkedin.com/in/andre-iguodala-65b48ab5", driver = driver)
-```
-
-#### `scrape`
-When this is **True**, the scraping happens automatically. To scrape afterwards, that can be run by the `scrape()` function from the `Person` object.
-
-
-#### `scrape(close_on_complete=True)`
-This is the meat of the code, where execution of this function scrapes the profile. If *close_on_complete* is True (which it is by default), then the browser will close upon completion. If scraping of other profiles are desired, then you might want to set that to false so you can keep using the same driver.
-
- 
-
-
-### Company
-
-```python
-Company(linkedin_url=None, name=None, about_us=None, website=None, phone=None, headquarters=None, founded=None, company_type=None, company_size=None, specialties=None, showcase_pages=[], affiliated_companies=[], driver=None, scrape=True, get_employees=True)
-```
-
-#### `linkedin_url`
-This is the linkedin url of their profile
-
-#### `name`
-This is the name of the company
-
-#### `about_us`
-The description of the company
-
-#### `website`
-The website of the company
-
-#### `phone`
-The phone of the company
-
-#### `headquarters`
-The headquarters location of the company
-
-#### `founded`
-When the company was founded
-
-#### `company_type`
-The type of the company
-
-#### `company_size`
-How many people are employeed at the company
-
-#### `specialties`
-What the company specializes in
-
-#### `showcase_pages`
-Pages that the company owns to showcase their products
-
-#### `affiliated_companies`
-Other companies that are affiliated with this one
-
-#### `driver`
-This is the driver from which to scraper the Linkedin profile. A driver using Chrome is created by default. However, if a driver is passed in, that will be used instead.
-
-#### `get_employees`
-Whether to get all the employees of company
-
-For example
-```python
-driver = webdriver.Chrome()
-company = Company("https://ca.linkedin.com/company/google", driver=driver)
-```
-
-
-#### `scrape(close_on_complete=True)`
-This is the meat of the code, where execution of this function scrapes the company. If *close_on_complete* is True (which it is by default), then the browser will close upon completion. If scraping of other companies are desired, then you might want to set that to false so you can keep using the same driver.
-
-## Contribution
-
-<a href="https://www.buymeacoffee.com/joeyism" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" alt="Buy Me A Coffee" style="height: 41px !important;width: 174px !important;box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;-webkit-box-shadow: 0px 3px 2px 0px rgba(190, 190, 190, 0.5) !important;" ></a>
+For issues or questions, please open an issue on the [GitHub repository](https://github.com/AKProgramer/Linkedln-Scraper/issues).
